@@ -1,0 +1,88 @@
+xv6-kernel-enhancements
+
+
+Md. Razib Ahsan 
+
+
+🚀 How to Run & Test
+
+Follow these steps to compile the kernel and verify the Priority Scheduler implementation.
+
+1. Compile and Boot
+
+Run the following command to build the kernel and start the QEMU emulator:
+
+make qemu
+
+
+2. Verification Steps
+
+Once the xv6 shell ($) appears, run the following commands:
+
+Step A: Check Default Priorities
+Run ps to see that all processes default to priority 60.
+
+$ ps
+
+
+Expected Output: You should see init, sh, and ps all with priority 60.
+
+Step B: Change Priority (Test the System Call)
+Use the setpriotest utility to change the priority of the init process (PID 1) to 20 (higher importance).
+
+$ setpriotest 1 20
+
+
+Expected Output: "Setting priority... Success!"
+
+Step C: Verify Scheduler Behavior
+Run ps again to confirm the priority change persisted.
+
+$ ps
+
+
+Expected Output: The init process (PID 1) should now show priority 20, while others remain at 60.
+
+📂 Code Changes Manifest
+
+Here is a summary of the files modified to implement the Priority Scheduler.
+
+1. New Files (Created from Scratch)
+
+kernel/procinfo.h: Defines the shared struct proc_info for passing data to user space.
+
+user/ps.c: User-space utility to list running processes and their priorities.
+
+user/setpriotest.c: Test program to demonstrate the set_priority() system call.
+
+2. Kernel Core (Process Management)
+
+kernel/proc.h: Added int priority to struct proc.
+
+kernel/proc.c:
+
+allocproc(): Initialize new processes with default priority (60).
+
+scheduler(): [MAJOR LOGIC] Replaced Round-Robin with a Priority loop. It scans for the runnable process with the lowest numerical priority value.
+
+fill_proc_info(): Helper to securely copy process table data to user space.
+
+3. System Calls (The Interface)
+
+kernel/syscall.h: Added SYS_set_priority (23) and SYS_procinfo (24).
+
+kernel/syscall.c: Registered new system call function pointers.
+
+kernel/sysproc.c: Implemented the kernel-side logic for sys_set_priority and sys_procinfo.
+
+kernel/defs.h: Added forward declarations for kernel functions.
+
+4. User-Space Interface
+
+user/user.h: Added function prototypes for user programs.
+
+user/usys.pl: Added entry points for assembly stub generation.
+
+5. Build System
+
+Makefile: Added _ps and _setpriotest to UPROGS for compilation.
